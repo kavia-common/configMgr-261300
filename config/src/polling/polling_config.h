@@ -291,6 +291,7 @@ typedef struct {
 } events_provision_info_t;
 
 typedef struct {
+    char nightvision_enable[CONFIG_ATTR_MAX];
     char night2day[CONFIG_ATTR_MAX];
     char day2night[CONFIG_ATTR_MAX];
 } lux_threshold_info_t;

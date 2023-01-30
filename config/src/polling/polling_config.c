@@ -186,6 +186,7 @@ int checkRepeatedValues(void *WcrfIn, void *RcrfIn, char *configFile)
 		lux_threshold_info_t *Rcrf = (lux_threshold_info_t*)RcrfIn;
 		if(strcmp(Wcrf->night2day, Rcrf->night2day)) return RDKC_SUCCESS;
 		if(strcmp(Wcrf->day2night, Rcrf->day2night)) return RDKC_SUCCESS;
+		if(strcmp(Wcrf->nightvision_enable, Rcrf->nightvision_enable)) return RDKC_SUCCESS;
 	}
         else if(!strcmp(SECURITY_CONFIG_FILE, configFile))
         {
@@ -1697,6 +1698,7 @@ int readLUXConfig(lux_threshold_info_t *crf)
 
 	retVal = ConfigReadValues(readFile, XH_ATTR_NIGHT2DAY, crf->night2day);
 	retVal = ConfigReadValues(readFile, XH_ATTR_DAY2NIGHT, crf->day2night);
+	retVal = ConfigReadValues(readFile, XH_ATTR_ENABLED, crf->nightvision_enable);
 
 	fclose(readFile);
 	return retVal;
@@ -1751,6 +1753,9 @@ int writeLUXConfig(lux_threshold_info_t *crf)
 	fputs((const char *) buffer, writeFile);
 
 	snprintf(buffer, DATA_LEN, "%s=%s\n", XH_ATTR_DAY2NIGHT, crf->day2night);
+	fputs((const char *) buffer, writeFile);
+
+	snprintf(buffer, DATA_LEN, "%s=%s\n", XH_ATTR_ENABLED, crf->nightvision_enable);
 	fputs((const char *) buffer, writeFile);
 
 	if(Rcrf) {

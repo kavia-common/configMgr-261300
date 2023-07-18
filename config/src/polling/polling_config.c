@@ -195,6 +195,12 @@ int checkRepeatedValues(void *WcrfIn, void *RcrfIn, char *configFile)
                 if(strcmp(Wcrf->user_name, Rcrf->user_name)) return RDKC_SUCCESS;
                 if(strcmp(Wcrf->password, Rcrf->password)) return RDKC_SUCCESS;
         }
+        else if(!strcmp(MODE_CONFIG_FILE, configFile))
+        {
+		mode_config *Wcrf = (mode_config*)WcrfIn;
+		mode_config *Rcrf = (mode_config*)RcrfIn;
+		if(strcmp(Wcrf->privacy_state, Rcrf->privacy_state)) return RDKC_SUCCESS;
+        }
 	return RDKC_FAILURE;
 }
 
@@ -332,6 +338,92 @@ int writePollingConfig(_config_t *crf)
             printf("%s(%d) Failed to rename %s(%d)\n", __FUNCTION__, __LINE__, strerror(errno), errno);
             return RDKC_FAILURE;
         }
+	return RDKC_SUCCESS;
+}
+
+/**
+ * @brief read the Mode configuration .
+ * @param name is the mode_config
+ * */
+int readModeConfig(mode_config *crf)
+{
+	FILE *readFile;
+	int retVal = RDKC_FAILURE;
+	if(crf == NULL)
+	{
+		printf("%s(%d) crf is null\n", __FUNCTION__, __LINE__);
+		return RDKC_FAILURE;
+	}
+	readFile = fopen(MODE_CONFIG_FILE, "r");
+	if(readFile == NULL)
+	{
+		printf("%s(%d) No file named %s\n",__FUNCTION__, __LINE__,MODE_CONFIG_FILE);
+		return RDKC_FAILURE;
+	}
+
+	retVal = ConfigReadValues(readFile, XH_ATTR_PRIVACY, crf->privacy_state);
+
+	fclose(readFile);
+	return retVal;
+}
+
+/**
+ * @brief write the Mode configuration .
+ * @param name is the mode_config
+ * */
+int writeModeConfig(mode_config *crf)
+{
+	FILE *writeFile;
+	char buffer[DATA_LEN];
+	memset(buffer, 0, sizeof(DATA_LEN));
+	int retVal = RDKC_FAILURE;
+	mode_config *Rcrf = NULL;
+	if(crf == NULL)
+	{
+		return RDKC_FAILURE;
+	}
+
+	Rcrf = (mode_config*)malloc (sizeof(mode_config));
+	retVal = readModeConfig(Rcrf);
+
+	if(retVal == RDKC_SUCCESS)
+	{
+	  /* Check if data to be set is already set, if yes, return error */
+		retVal = checkRepeatedValues((void*)crf, (void*)Rcrf, (char*)MODE_CONFIG_FILE);
+		if(retVal == RDKC_FAILURE)
+		{
+			if(Rcrf) {
+				free(Rcrf);
+				Rcrf =  NULL;
+			}
+			return RDKC_ERR_DATA_ALREADY_SET;
+		}
+	}
+
+	writeFile = fopen(MODE_CONFIG_FILE".new", "w");
+	if(writeFile == NULL)
+	{
+		if(Rcrf) {
+			free(Rcrf);
+			Rcrf =  NULL;
+		}
+		return RDKC_FAILURE;
+	}
+  
+	snprintf(buffer, DATA_LEN,"%s=%s\n", XH_ATTR_PRIVACY, crf->privacy_state);
+	fputs((const char *) buffer, writeFile);
+
+	if(Rcrf) {
+		free(Rcrf);
+		Rcrf =  NULL;
+        }
+	fflush(writeFile);
+	fsync(fileno(writeFile));
+	fclose(writeFile);
+	if( rename(MODE_CONFIG_FILE".new",MODE_CONFIG_FILE) < 0 ) {
+		printf("%s(%d) Failed to rename %s(%d)\n", __FUNCTION__, __LINE__, strerror(errno), errno);
+		return RDKC_FAILURE;
+	}
 	return RDKC_SUCCESS;
 }
 

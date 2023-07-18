@@ -46,6 +46,7 @@ extern "C"
 #define DETECTION_CONFIG_FILE "/opt/usr_config/detection.conf"
 #define EMS_CONFIG_FILE "/opt/usr_config/live_video.conf"
 #define LIVECACHE_CONFIG_FILE "/opt/usr_config/livecache.conf"
+#define MODE_CONFIG_FILE "/opt/usr_config/mode.conf"
 #define TN_CONFIG_FILE "/opt/usr_config/tn_upload.conf"
 #define CVRSTATS_CONFIG_FILE "/opt/usr_config/cvrstats.conf"
 #define KVS_CONFIG_FILE "/opt/usr_config/kvs.conf"
@@ -157,13 +158,14 @@ extern "C"
 #define XH_ATTR_CHIME_DURATION             "duration"
 #define XH_ATTR_DOI_CONFIG_UPDATED	   "updated"
 #define XH_ATTR_DOI_TIMESTAMP              "timestamp"
-#define XH_ATTR_THRESHOLD	   	   "threshold"
+#define XH_ATTR_THRESHOLD	   	    "threshold"
 #define _SUPPORT_AAC_
 #ifdef  _SUPPORT_AAC_
 #define XH_ATTR_AUDIO                      "audio"
 #endif
 #define XH_ATTR_ROICOORD                   "roi"
 #define XH_ATTR_TZ                         "timeZone"
+#define XH_ATTR_PRIVACY		           "privacy"
 
 typedef struct {
 	char enable[CONFIG_ATTR_MAX];
@@ -308,6 +310,21 @@ typedef struct {
     char timeZone[CONFIG_ATTR_MAX];
 } _config_t;
 
+typedef struct {
+    char privacy_state[CONFIG_ATTR_MAX];
+} mode_config;
+
+/**
+ * @brief read the Polling configuration .
+ * @param name is the mode_config
+ * */
+int readModeConfig(mode_config *crf);
+
+/**
+ * @brief read the Polling configuration .
+ * @param name is the mode_config
+ * */
+int writeModeConfig(mode_config *crf);
 
 /**
  * @brief read the Polling configuration .

@@ -59,9 +59,11 @@ if [ "$XCAM_MODEL" == "SCHC2" ]; then
 else
 . ${RDK_PROJECT_ROOT_PATH}/build/components/sdk/setenv2
 fi
+
 if [ "$XCAM_MODEL" == "SERXW3" ] || [ "$XCAM_MODEL" == "SERICAM2" ] || [ "$XCAM_MODEL" == "SCHC2" ]; then
-export SOC_JSON_CONFIG_ENABLE=true
+export SOC_JSON_CONFIG_ENABLE=false
 fi
+
 # parse arguments
 INITIAL_ARGS=$@
 

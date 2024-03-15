@@ -44,7 +44,6 @@ extern "C"
 #define CLOUDRECORDER_CONFIG_FILE "/opt/usr_config/cvr.conf"
 #define EVENTS_CONFIG_FILE "/opt/usr_config/event.conf"
 #define DETECTION_CONFIG_FILE "/opt/usr_config/detection.conf"
-#define VIPER_CONFIG_FILE "/opt/usr_config/viper.conf"
 #define EMS_CONFIG_FILE "/opt/usr_config/live_video.conf"
 #define LIVECACHE_CONFIG_FILE "/opt/usr_config/livecache.conf"
 #define MODE_CONFIG_FILE "/opt/usr_config/mode.conf"
@@ -160,10 +159,6 @@ extern "C"
 #define XH_ATTR_DOI_CONFIG_UPDATED	   "updated"
 #define XH_ATTR_DOI_TIMESTAMP              "timestamp"
 #define XH_ATTR_THRESHOLD	   	    "threshold"
-#define XH_ATTR_FRAGMENT_DURATION          "fragment_duration"
-#define XH_ATTR_CHUNK_BOX_DURATION         "chunk_box_duration"
-#define XH_ATTR_DEVICE_ID                  "deviceId"
-
 #define _SUPPORT_AAC_
 #ifdef  _SUPPORT_AAC_
 #define XH_ATTR_AUDIO                      "audio"
@@ -173,12 +168,12 @@ extern "C"
 #define XH_ATTR_PRIVACY		           "privacy"
 
 typedef struct {
-    char enable[CONFIG_ATTR_MAX];
-    char roomId[CONFIG_ATTR_MAX];
-    char ers_url[CONFIG_STRING_MAX];
+	char enable[CONFIG_ATTR_MAX];
+	char roomId[CONFIG_ATTR_MAX];
+	char ers_url[CONFIG_STRING_MAX];
     char ers_port[CONFIG_STRING_MAX];
-    char auth_token[AUTH_TOKEN_MAX];
-    char resolution[AUTH_TOKEN_MAX];
+	char auth_token[AUTH_TOKEN_MAX];
+        char resolution[AUTH_TOKEN_MAX];
 } ems_provision_info_t;
 
 typedef struct {
@@ -235,10 +230,10 @@ typedef struct {
 } cvr_stream_info_t;
 
 typedef struct {
-    char format[CONFIG_ATTR_MAX];
-    char duration[CONFIG_ATTR_MAX];
-    cvr_lbr_info_t cvr_lbr_info;
-    cvr_stream_info_t cvr_stream_info;
+	char format[CONFIG_ATTR_MAX];
+	char duration[CONFIG_ATTR_MAX];
+	cvr_lbr_info_t cvr_lbr_info;
+	cvr_stream_info_t cvr_stream_info;
 } cvr_segment_info_t;
 
 typedef struct {
@@ -316,15 +311,6 @@ typedef struct {
 } _config_t;
 
 typedef struct {
-    char enable[CONFIG_ATTR_MAX];
-    char device_id[CONFIG_STRING_MAX];
-    char chunk_box_duration[CONFIG_ATTR_MAX];
-    char fragment_duration[CONFIG_ATTR_MAX];
-    char url[CONFIG_STRING_MAX];
-    char auth_token[AUTH_TOKEN_MAX];
-} viper_config_t;
-
-typedef struct {
     char privacy_state[CONFIG_ATTR_MAX];
 } mode_config;
 
@@ -381,21 +367,6 @@ int readDetectionConfig(detection_provision_info_t *crf);
  * @return RDKC_UPDATED if there is an UPDATE in configuration,RDKC_SUCCESS on success otherwise RDKC_FAILURE on failure.
  */
 int writeDetectionConfig(detection_provision_info_t *crf);
-
-/**
- * @brief read the viper configuration.
- * @param name is the  viper_config_t.
- * @return RDKC_SUCCESS on success,otherwise RDKC_FAILURE on failure.
- */
-int readViperConfig(viper_config_t *viperConfig);
-
-/**
- * @brief write the viper configuration.
- * @param name is the viper_config_t.
- * @return RDKC_UPDATED if there is an UPDATE in configuration,RDKC_SUCCESS on success otherwise RDKC_FAILURE on failure.
- */
-int writeViperConfig(viper_config_t *viperConfig);
-
 
 /**
  * @brief read the motion event configuration.

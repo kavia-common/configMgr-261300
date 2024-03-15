@@ -201,17 +201,6 @@ int checkRepeatedValues(void *WcrfIn, void *RcrfIn, char *configFile)
 		mode_config *Rcrf = (mode_config*)RcrfIn;
 		if(strcmp(Wcrf->privacy_state, Rcrf->privacy_state)) return RDKC_SUCCESS;
         }
-        else if(!strcmp(VIPER_CONFIG_FILE, configFile))
-        {
-                viper_config_t *Wcrf = (viper_config_t *)WcrfIn;
-                viper_config_t *Rcrf = (viper_config_t *)RcrfIn;
-                if(strcmp(Wcrf->enable, Rcrf->enable)) return RDKC_SUCCESS;
-                if(strcmp(Wcrf->device_id, Rcrf->device_id)) return RDKC_SUCCESS;
-                if(strcmp(Wcrf->chunk_box_duration, Rcrf->chunk_box_duration)) return RDKC_SUCCESS;
-                if(strcmp(Wcrf->fragment_duration, Rcrf->fragment_duration)) return RDKC_SUCCESS;
-                if(strcmp(Wcrf->url, Rcrf->url)) return RDKC_SUCCESS;
-                if(strcmp(Wcrf->auth_token, Rcrf->auth_token)) return RDKC_SUCCESS;
-        }
 	return RDKC_FAILURE;
 }
 
@@ -1090,117 +1079,6 @@ int writeDetectionConfig(detection_provision_info_t *crf)
         }
 	return RDKC_SUCCESS;
 }
-
-
-/**
- * @brief read the viper configuration.
- * @param name is the  viper_config_t.
- * @return RDKC_SUCCESS on success,otherwise RDKC_FAILURE on failure.
- */
-int readViperConfig(viper_config_t *crf)
-{
-	FILE *readFile;
-	int retVal = RDKC_FAILURE;
-
-	if(crf == NULL)
-	{
-		return RDKC_FAILURE;
-	}
-	readFile = fopen(VIPER_CONFIG_FILE, "r");
-	if(readFile == NULL)
-	{
-		return RDKC_FAILURE;
-	}
-
-	retVal = ConfigReadValues(readFile, XH_ATTR_ENABLED, crf->enable);
-	retVal = ConfigReadValues(readFile, XH_ATTR_DEVICE_ID, crf->device_id);
-	retVal = ConfigReadValues(readFile, XH_ATTR_CHUNK_BOX_DURATION, crf->chunk_box_duration);
-	retVal = ConfigReadValues(readFile, XH_ATTR_FRAGMENT_DURATION, crf->fragment_duration);
-	retVal = ConfigReadValues(readFile, XH_ATTR_URL, crf->url);
-	retVal = ConfigReadValues(readFile, XH_ATTR_AUTH, crf->auth_token);
-
-	fclose(readFile);
-	return retVal;
-}
-
-/**
- * @brief write the viper configuration.
- * @param name is the viper_config_t.
- * @return RDKC_SUCCESS on success,otherwise RDKC_FAILURE on failure.
- */
-int writeViperConfig(viper_config_t *crf)
-{
-	FILE *writeFile;
-	char buffer[DATA_LEN];
-	memset(buffer, 0, sizeof(DATA_LEN));
-	int retVal = RDKC_FAILURE;
-	viper_config_t *Rcrf;
-
-	if(crf == NULL)
-	{
-		return RDKC_FAILURE;
-	}
-
-	Rcrf = (viper_config_t*)malloc (sizeof(viper_config_t));
-	retVal = readViperConfig(Rcrf);
-	if(retVal == RDKC_SUCCESS)
-	{
-		/* Check if data to be set is already set, if yes, return error */
-		retVal = checkRepeatedValues((void*)crf, (void*)Rcrf, (char*)VIPER_CONFIG_FILE);
-		if(retVal == RDKC_FAILURE)
-		{
-			if(Rcrf) {
-				free(Rcrf);
-				Rcrf = NULL;
-			}
-			return RDKC_ERR_DATA_ALREADY_SET;
-		}
-	}
-
-	writeFile = fopen(VIPER_CONFIG_FILE".new", "w");
-	if(writeFile == NULL)
-	{
-		if(Rcrf) {
-			free(Rcrf);
-			Rcrf = NULL;
-		}
-		return RDKC_FAILURE;
-	}
-
-	snprintf(buffer, DATA_LEN, "%s=%s\n", XH_ATTR_ENABLED, crf->enable);
-	fputs((const char *) buffer, writeFile);
-
-	snprintf(buffer, DATA_LEN, "%s=%s\n", XH_ATTR_DEVICE_ID, crf->device_id);
-	fputs((const char *) buffer, writeFile);
-
-	snprintf(buffer, DATA_LEN, "%s=%s\n", XH_ATTR_CHUNK_BOX_DURATION, crf->chunk_box_duration);
-	fputs((const char *) buffer, writeFile);
-
-	snprintf(buffer, DATA_LEN, "%s=%s\n", XH_ATTR_FRAGMENT_DURATION, crf->fragment_duration);
-	fputs((const char *) buffer, writeFile);
-
-	snprintf(buffer, DATA_LEN, "%s=%s\n", XH_ATTR_URL, crf->url);
-	fputs((const char *) buffer, writeFile);
-
-	snprintf(buffer, DATA_LEN, "%s=%s\n", XH_ATTR_AUTH, crf->auth_token);
-	fputs((const char *) buffer, writeFile);
-
-	if(Rcrf) {
-		free(Rcrf);
-		Rcrf = NULL;
-	}
-        fflush(writeFile);
-        fsync(fileno(writeFile));
-	fclose(writeFile);
-        if( rename(VIPER_CONFIG_FILE".new",VIPER_CONFIG_FILE)  < 0 ) {
-            printf("%s(%d) Failed to rename %s(%d)\n", __FUNCTION__, __LINE__, strerror(errno), errno);
-            return RDKC_FAILURE;
-        }
-	return RDKC_SUCCESS;
-}
-
-
-
 /**
  * @brief read the sensor configuration.
  * @param name is the  sensor_config_info_t.

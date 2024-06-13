@@ -110,7 +110,11 @@ export JAVA_HOME=$(readlink -f /usr/bin/javac | sed "s:/bin/javac::")
 
 function configure()
 {
-    echo "Nothing to configure for configMgr..."
+    echo "Configure start for configMgr..."
+
+    cd $RDK_SOURCE_PATH
+    cmake . -DRDK_PROJECT_ROOT_PATH=${RDK_PROJECT_ROOT_PATH} -DINCLUDE_DIR_PATH=${RDK_FSROOT_PATH}/usr/include -DLIB_PATH=${RDK_FSROOT_PATH}/usr/lib -DXCAM_MODEL=${XCAM_MODEL} -DCMAKE_C_COMPILER=${RDK_TOOLCHAIN_PATH}/bin/arm-linux-gnueabihf-gcc -DCMAKE_CXX_COMPILER=${RDK_TOOLCHAIN_PATH}/bin/arm-linux-gnueabihf-g++
+
 }
 
 function clean()
@@ -153,6 +157,9 @@ function install()
     if [ -f "config/src/polling/soc/libsystemconfig.so" ]; then
        cp config/src/polling/soc/libsystemconfig.so ${RDK_FSROOT_PATH}/usr/lib
     fi
+    cp -rvf include/*.h ${RDK_FSROOT_PATH}/usr/include
+    cp -rvf config/src/polling/*.h ${RDK_FSROOT_PATH}/usr/include
+    cp -rvf config/configMgrSection/*.h ${RDK_FSROOT_PATH}/usr/include
 }
 
 
